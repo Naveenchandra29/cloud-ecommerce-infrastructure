@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net" agent="ChatGPT">
+  <diagram id="shopsphere-aws" name="ShopSphere AWS Architecture">
+    <mxGraphModel dx="2102" dy="1076" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" value="ShopSphere — AWS Cloud E-Commerce Architecture (ap-south-1 / Mumbai)" vertex="1">
+          <mxGeometry height="40" width="1000" x="300" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="users" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="Internet Users&#xa;Web browsers" vertex="1">
+          <mxGeometry height="60" width="180" x="650" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="dns" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="DNS&#xa;Route 53 not configured&#xa;(ALB DNS used directly)" vertex="1">
+          <mxGeometry height="70" width="220" x="930" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="alb" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" value="Application Load Balancer&#xa;Internet-facing • HTTP :80&#xa;HTTPS listener not configured" vertex="1">
+          <mxGeometry height="85" width="260" x="610" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="vpc" parent="1" style="swimlane;html=1;rounded=1;startSize=34;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;" value="Ecommerce-VPC — 10.0.0.0/16" vertex="1">
+          <mxGeometry height="510" width="1240" x="100" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="pubA" parent="vpc" style="swimlane;html=1;rounded=1;startSize=30;fillColor=#e1f5fe;strokeColor=#0288d1;" value="Public Subnet A&#xa;10.0.1.0/24 • ap-south-1a" vertex="1">
+          <mxGeometry height="185" width="560" x="30" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="nat" parent="pubA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="NAT Gateway&#xa;Public Subnet A&#xa;Outbound for private subnet" vertex="1">
+          <mxGeometry height="75" width="180" x="35" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="pubB" parent="vpc" style="swimlane;html=1;rounded=1;startSize=30;fillColor=#e1f5fe;strokeColor=#0288d1;" value="Public Subnet B&#xa;10.0.2.0/24 • ap-south-1b" vertex="1">
+          <mxGeometry height="185" width="560" x="620" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="albnode" parent="pubB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="ALB nodes&#xa;Public subnets A + B&#xa;ALB security group: 80/443 inbound" vertex="1">
+          <mxGeometry height="75" width="240" x="155" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="privA" parent="vpc" style="swimlane;html=1;rounded=1;startSize=30;fillColor=#f3e5f5;strokeColor=#8e24aa;" value="Private Subnet A&#xa;10.0.11.0/24 • ap-south-1a" vertex="1">
+          <mxGeometry height="190" width="560" x="30" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2a" parent="privA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" value="EC2 Auto Scaling Group&#xa;Amazon Linux 2023 • Nginx + PHP-FPM&#xa;Application instance(s)" vertex="1">
+          <mxGeometry height="85" width="245" x="45" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="privB" parent="vpc" style="swimlane;html=1;rounded=1;startSize=30;fillColor=#f3e5f5;strokeColor=#8e24aa;" value="Private Subnet B&#xa;10.0.12.0/24 • ap-south-1b" vertex="1">
+          <mxGeometry height="190" width="560" x="620" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2b" parent="privB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="ASG capacity across AZs&#xa;Min 1 • Desired 1 • Max 2&#xa;CPU target tracking 50%" vertex="1">
+          <mxGeometry height="85" width="245" x="35" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="rds" parent="privB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="Amazon RDS for MySQL 8.4&#xa;shopsphere-db • Private access&#xa;TCP 3306 from app SG only&#xa;Automated backups: 1-day retention" vertex="1">
+          <mxGeometry height="105" width="225" x="310" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="igw" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Internet Gateway&#xa;Attached to VPC" vertex="1">
+          <mxGeometry height="65" width="170" x="120" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" parent="1" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#fff2cc;strokeColor=#d6b656;" value="Amazon S3&#xa;shopsphere-product-images-nc2026&#xa;Product images + deployment archive&#xa;Private • Block Public Access&#xa;Versioning + SSE-S3" vertex="1">
+          <mxGeometry height="130" width="180" x="1400" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="cloudwatch" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="CloudWatch + SNS&#xa;CPU alarm &gt;70% (original EC2)&#xa;Email subscription confirmed" vertex="1">
+          <mxGeometry height="90" width="200" x="1390" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="iam" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" value="IAM &amp; Security&#xa;EC2 SSM role • Root MFA enabled&#xa;SG boundaries: ALB → App → RDS&#xa;No public RDS ingress" vertex="1">
+          <mxGeometry height="100" width="200" x="1390" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="routepub" parent="1" style="text;html=1;align=center;" value="Public route table: 0.0.0.0/0 → IGW" vertex="1">
+          <mxGeometry height="30" width="250" x="310" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="routepriv" parent="1" style="text;html=1;align=center;" value="Private route table: 0.0.0.0/0 → NAT" vertex="1">
+          <mxGeometry height="30" width="250" x="900" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="alb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="dns" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;dashed=1;" target="alb" value="DNS resolution (direct ALB hostname currently)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="alb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="ec2a" value="HTTP :80">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="alb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="ec2b" value="HTTP :80 / target group">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="ec2b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="rds" value="MySQL :3306">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="ec2a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;dashed=1;" target="s3" value="Private object access via IAM (not integrated into page yet)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="ec2b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;dashed=1;" target="cloudwatch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacing=8;" value="Deployment notes: Two-AZ VPC and ALB/ASG configuration are deployed. ASG desired capacity is currently 1 (maximum 2), so multi-AZ failover capacity is configured but not continuously running in both AZs. HTTPS, Route 53 custom DNS, CloudFront, cross-region DR, and S3 image rendering in the PHP storefront are not currently configured." vertex="1">
+          <mxGeometry height="90" width="1480" x="100" y="870" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
